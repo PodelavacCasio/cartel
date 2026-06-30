@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Projekty{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Projekty</h1>
+    {% if can_manage_projects %}
+    <a href="{% url 'project_create' %}" class="btn btn-primary">+ Nový projekt</a>
+    {% endif %}
+</div>
+
+{% if projects %}
+<div class="project-grid">
+    {% for project in projects %}
+    <a href="{{ project.get_absolute_url }}" class="project-card">
+        <div class="project-card-top">
+            <h3>{{ project.name }}</h3>
+            <span class="chip status-{{ project.status }}">{{ project.get_status_display }}</span>
+        </div>
+        <p class="project-client">{{ project.client.name|default:"Bez klienta" }}</p>
+        {% if project.description %}<p class="project-desc">{{ project.description|truncatewords:18 }}</p>{% endif %}
+        <div class="project-card-foot">
+            <span class="badge">{{ project.num_tasks }} úkolů</span>
+            <span class="badge">{{ project.num_members }} členů</span>
+            {% if is_operator and project.organization %}<span class="badge">{{ project.organization.name }}</span>{% endif %}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty">Zatím neexistují žádné projekty{% if can_manage_projects %} – vytvořte první{% endif %}.</p>
+{% endif %}
+{% endblock %}

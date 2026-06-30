@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Klienti{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Klienti</h1>
+    <a href="{% url 'client_create' %}" class="btn btn-primary">+ Nový klient</a>
+</div>
+
+<form method="get" class="toolbar">
+    <input type="search" name="q" value="{{ query }}" placeholder="Hledat klienta…" class="search-input">
+    <button type="submit" class="btn btn-ghost">Hledat</button>
+</form>
+
+{% if clients %}
+<div class="card table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Název</th>
+                <th>Kontaktní osoba</th>
+                {% if is_operator %}<th>Firma</th>{% endif %}
+                <th>Odpovědný manažer</th>
+                <th>Projekty</th>
+                <th>Stav</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for client in clients %}
+            <tr>
+                <td><a href="{{ client.get_absolute_url }}" class="list-title">{{ client.name }}</a></td>
+                <td>{{ client.contact_person|default:"—" }}</td>
+                {% if is_operator %}<td>{% if client.organization %}<span class="chip">{{ client.organization.name }}</span>{% else %}—{% endif %}</td>{% endif %}
+                <td>{% if client.account_manager %}{{ client.account_manager.get_full_name|default:client.account_manager.username }}{% else %}—{% endif %}</td>
+                <td><span class="badge">{{ client.num_projects }}</span></td>
+                <td>
+                    {% if client.is_active %}<span class="chip chip-ok">Aktivní</span>
+                    {% else %}<span class="chip">Neaktivní</span>{% endif %}
+                </td>
+                <td class="td-actions"><a href="{% url 'client_edit' client.pk %}" class="link-edit">Upravit</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="empty">Žádní klienti neodpovídají hledání.</p>
+{% endif %}
+{% endblock %}

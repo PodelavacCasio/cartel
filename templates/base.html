@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ViceInter{% endblock %} · ViceInter</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<header class="topbar">
+    <a href="{% url 'dashboard' %}" class="brand">Vice<span>Inter</span></a>
+    <nav class="mainnav">
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Přehled</a>
+        <a href="{% url 'project_list' %}" class="{% if 'project' in request.resolver_match.url_name %}active{% endif %}">Projekty</a>
+        {% if can_manage_clients %}
+        <a href="{% url 'client_list' %}" class="{% if 'client' in request.resolver_match.url_name %}active{% endif %}">Klienti</a>
+        <a href="{% url 'lead_list' %}" class="{% if 'lead' in request.resolver_match.url_name %}active{% endif %}">Leady</a>
+        <a href="{% url 'stats' %}" class="{% if request.resolver_match.url_name == 'stats' %}active{% endif %}">Statistiky</a>
+        {% endif %}
+        {% if is_operator %}
+        <a href="{% url 'organization_list' %}" class="{% if 'organization' in request.resolver_match.url_name %}active{% endif %}">Firmy</a>
+        {% endif %}
+        {% if user.is_staff %}
+        <a href="/admin/">Admin</a>
+        {% endif %}
+    </nav>
+    <div class="userbox">
+        {% if is_operator %}
+        <span class="role-pill role-admin">Provozovatel</span>
+        {% else %}
+        <span class="org-pill">{{ current_org.name|default:"Bez firmy" }}</span>
+        <span class="role-pill role-{{ current_profile.role }}">{{ current_profile.get_role_display }}</span>
+        {% endif %}
+        <a href="{% url 'profile' %}" class="username">{{ user.get_full_name|default:user.username }}</a>
+        <form action="{% url 'logout' %}" method="post" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="link-btn">Odhlásit</button>
+        </form>
+    </div>
+</header>
+{% endif %}
+
+<main class="container">
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

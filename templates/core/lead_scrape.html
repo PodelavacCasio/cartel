@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Načíst firmy{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Načíst firmy ze zivefirmy.cz</h1>
+    <a href="{% url 'lead_list' %}" class="btn btn-ghost">Zpět na leady</a>
+</div>
+
+<div class="card form-card">
+    <p class="empty">
+        Zadejte URL výpisu (kategorie / filtr) nebo profilu jediné firmy. Scraper
+        stáhne firmy, automaticky odstraní duplicity a uloží je jako leady.
+        Probíhá synchronně — u více stránek může chvíli trvat.
+    </p>
+    <form method="post" class="stacked-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Spustit scraping</button>
+            <a href="{% url 'lead_list' %}" class="btn btn-ghost">Zrušit</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <nav class="crumbs"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a> / {{ title }}</nav>
+        <h1>{{ title }}</h1>
+    </div>
+    <a href="{{ project.get_absolute_url }}" class="btn btn-ghost">Zpět na tabuli</a>
+</div>
+
+<div class="card form-card">
+    <form method="post" class="stacked-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Uložit</button>
+            <a href="{{ project.get_absolute_url }}" class="btn btn-ghost">Zrušit</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

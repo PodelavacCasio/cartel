@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Přístup odepřen{% endblock %}
+{% block content %}
+<div class="card form-card" style="margin-top:3rem;text-align:center;">
+    <h1>403 – Přístup odepřen</h1>
+    <p class="muted">{{ exception|default:"Nemáte oprávnění k zobrazení této stránky." }}</p>
+    <p><a href="{% url 'dashboard' %}" class="btn btn-primary">Zpět na přehled</a></p>
+</div>
+{% endblock %}

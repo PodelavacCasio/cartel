@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Firmy{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Firmy</h1>
+    <p class="muted">Mandanti, kterým systém poskytujete. Vidíte data všech firem.</p>
+</div>
+
+<form method="post" action="{% url 'organization_create' %}" class="toolbar">
+    {% csrf_token %}
+    <input type="text" name="name" placeholder="Název nové firmy" class="search-input" required>
+    <input type="text" name="note" placeholder="Poznámka (volitelné)" class="search-input">
+    <button type="submit" class="btn btn-primary">+ Přidat firmu</button>
+</form>
+
+{% if organizations %}
+<div class="card table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Název</th>
+                <th>Poznámka</th>
+                <th>Uživatelé</th>
+                <th>Klienti</th>
+                <th>Projekty</th>
+                <th>Stav</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for org in organizations %}
+            <tr>
+                <td class="list-title">{{ org.name }}</td>
+                <td>{{ org.note|default:"—" }}</td>
+                <td><span class="badge">{{ org.num_members }}</span></td>
+                <td><a href="{% url 'client_list' %}" class="badge">{{ org.num_clients }}</a></td>
+                <td><a href="{% url 'project_list' %}" class="badge">{{ org.num_projects }}</a></td>
+                <td>{% if org.is_active %}<span class="chip chip-ok">Aktivní</span>{% else %}<span class="chip">Neaktivní</span>{% endif %}</td>
+                <td class="td-actions">
+                    <a href="{% url 'organization_edit' org.pk %}" class="link-edit">Upravit</a>
+                    <form action="{% url 'organization_delete' org.pk %}" method="post" class="inline-form"
+                          onsubmit="return confirm('Smazat firmu „{{ org.name }}“? Smažou se i její KLIENTI a PROJEKTY. Uživatelé zůstanou bez firmy.');">
+                        {% csrf_token %}
+                        <button type="submit" class="link-btn link-danger" title="Smazat">×</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="empty">Zatím nejsou žádné firmy. Přidejte první výše.</p>
+{% endif %}
+
+<div class="card" style="margin-top: 1.25rem;">
+    <h2>Přiřadit uživatele k firmě</h2>
+    <form method="post" action="{% url 'organization_assign_user' %}" class="toolbar">
+        {% csrf_token %}
+        {{ assign_form.user }}
+        {{ assign_form.organization }}
+        <button type="submit" class="btn btn-primary">Přiřadit</button>
+    </form>
+    {% if unassigned %}
+    <p class="help">Bez firmy: {% for u in unassigned %}{{ u.username }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+    {% else %}
+    <p class="help">Všichni uživatelé jsou přiřazeni k firmě.</p>
+    {% endif %}
+</div>
+{% endblock %}

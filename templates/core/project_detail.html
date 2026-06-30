@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <nav class="crumbs"><a href="{% url 'project_list' %}">Projekty</a> / {{ project.name }}</nav>
+        <h1>{{ project.name }}</h1>
+        <p class="muted">
+            {% if project.client %}Klient: <strong>{{ project.client.name }}</strong> · {% endif %}
+            <span class="chip status-{{ project.status }}">{{ project.get_status_display }}</span>
+        </p>
+    </div>
+    <div class="head-actions">
+        {% if can_edit %}
+        <a href="{% url 'task_create' project.pk %}" class="btn btn-primary">+ Úkol</a>
+        {% endif %}
+        {% if can_manage %}
+        <a href="{% url 'project_edit' project.pk %}" class="btn btn-ghost">Upravit projekt</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if project.description %}<p class="project-lead">{{ project.description }}</p>{% endif %}
+
+<div class="board-layout">
+    <!-- Kanban board -->
+    <div class="board {% if can_edit %}board-editable{% endif %}" data-move-url="{% url 'task_move' %}">
+        {% for column in columns %}
+        <div class="board-col" data-column-id="{{ column.id }}">
+            <div class="board-col-head">
+                <span class="col-name">{{ column.name }}</span>
+                <span class="col-count">{{ column.tasks.all|length }}</span>
+            </div>
+            <div class="col-tasks" data-column-id="{{ column.id }}">
+                {% for task in column.tasks.all %}
+                <article class="task-card {{ task.priority_css }}" draggable="{% if can_edit %}true{% else %}false{% endif %}" data-task-id="{{ task.id }}">
+                    <a href="{{ task.get_absolute_url }}" class="task-title">{{ task.title }}</a>
+                    <div class="task-meta">
+                        <span class="chip {{ task.priority_css }}">{{ task.get_priority_display }}</span>
+                        {% if task.due_date %}
+                        <span class="due {% if task.is_overdue %}due-over{% endif %}">⏱ {{ task.due_date|date:"j.n.Y" }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="task-foot">
+                        {% if task.assignee %}
+                        <span class="avatar" title="{{ task.assignee.get_full_name|default:task.assignee.username }}">{{ task.assignee.username|slice:":2"|upper }}</span>
+                        <span class="assignee-name">{{ task.assignee.get_full_name|default:task.assignee.username }}</span>
+                        {% else %}
+                        <span class="assignee-name muted">Nepřiřazeno</span>
+                        {% endif %}
+                    </div>
+                </article>
+                {% empty %}
+                <p class="col-empty">Žádné úkoly</p>
+                {% endfor %}
+            </div>
+            {% if can_edit %}
+            <a href="{% url 'task_create' project.pk %}?column={{ column.id }}" class="col-add">+ Přidat úkol</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if can_manage %}
+        <div class="board-col board-col-add">
+            <form method="post" action="{% url 'column_add' project.pk %}" class="add-col-form">
+                {% csrf_token %}
+                <input type="text" name="name" placeholder="Nový sloupec…" required>
+                <button type="submit" class="btn btn-ghost btn-sm">Přidat</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Team sidebar -->
+    <aside class="board-side">
+        <div class="card">
+            <div class="card-head">
+                <h2>Tým</h2>
+                {% if can_manage %}
+                <a href="{% url 'membership_add' project.pk %}" class="link-more">+ Přidat</a>
+                {% endif %}
+            </div>
+            <ul class="member-list">
+                {% for m in memberships %}
+                <li class="member-row">
+                    <span class="avatar">{{ m.user.username|slice:":2"|upper }}</span>
+                    <span class="member-info">
+                        <span class="member-name">{{ m.user.get_full_name|default:m.user.username }}</span>
+                        <span class="member-role">{{ m.get_role_display }}</span>
+                    </span>
+                    {% if can_manage %}
+                    <form method="post" action="{% url 'membership_remove' m.pk %}" onsubmit="return confirm('Odebrat člena z projektu?');">
+                        {% csrf_token %}
+                        <button type="submit" class="link-btn link-danger" title="Odebrat">×</button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li class="empty">Žádní členové.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% load static %}
+{% if can_edit %}
+<script src="{% static 'js/kanban.js' %}"></script>
+{% endif %}
+{% endblock %}

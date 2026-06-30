@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Můj profil{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Můj profil</h1>
+</div>
+
+<div class="card form-card">
+    <p class="muted">Role <strong>{{ current_profile.get_role_display }}</strong> – mění ji administrátor v sekci Admin.</p>
+    {% if is_operator %}
+    <p class="muted">Jste <strong>provozovatel</strong> – vidíte data všech firem.</p>
+    {% else %}
+    <p class="muted">Firma: <strong>{{ current_org.name|default:"nepřiřazeno" }}</strong></p>
+    {% endif %}
+    <form method="post" class="stacked-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Uložit</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-ghost">Zpět</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

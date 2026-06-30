@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Leady{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Leady</h1>
+    <div class="head-actions">
+        {% if leads %}
+        <a href="{% url 'lead_export' %}?q={{ query|urlencode }}&status={{ status|urlencode }}" class="btn btn-ghost">Export do CSV</a>
+        {% endif %}
+        <a href="{% url 'lead_scrape' %}" class="btn btn-primary">+ Načíst firmy</a>
+    </div>
+</div>
+
+<form method="get" class="toolbar">
+    <input type="search" name="q" value="{{ query }}" placeholder="Hledat název, IČO, e-mail, obor…" class="search-input">
+    <select name="status" class="search-input">
+        <option value="">Všechny stavy ({{ total }})</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-ghost">Filtrovat</button>
+</form>
+
+{% if can_manage_projects %}
+<form method="post" action="{% url 'lead_export_new' %}" class="toolbar batch-export">
+    {% csrf_token %}
+    <label for="batch-limit">Exportovat nové leady a označit jako kontaktované:</label>
+    <input type="number" id="batch-limit" name="limit" min="1" value="50"
+           {% if not new_count %}disabled{% endif %} class="search-input limit-input">
+    <button type="submit" class="btn btn-primary" {% if not new_count %}disabled{% endif %}>
+        Exportovat dávku
+    </button>
+    <span class="muted">k dispozici nových: {{ new_count }}</span>
+</form>
+{% endif %}
+
+{% if leads %}
+<div class="card table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Název</th>
+                <th>IČO</th>
+                <th>Kontakt</th>
+                <th>Obory</th>
+                <th>Stav</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lead in leads %}
+            <tr>
+                <td><a href="{{ lead.get_absolute_url }}" class="list-title">{{ lead.name }}</a></td>
+                <td>{{ lead.ico|default:"—" }}</td>
+                <td>
+                    {{ lead.email|default:"" }}
+                    {% if lead.email and lead.phone %}<br>{% endif %}
+                    {{ lead.phone|default:"" }}
+                    {% if not lead.email and not lead.phone %}—{% endif %}
+                </td>
+                <td>{{ lead.categories|default:"—"|truncatechars:40 }}</td>
+                <td><span class="chip {{ lead.status_css }}">{{ lead.get_status_display }}</span></td>
+                <td class="td-actions"><a href="{{ lead.get_absolute_url }}" class="link-edit">Detail</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="empty">Žádné leady neodpovídají filtru. Zkuste <a href="{% url 'lead_scrape' %}">načíst firmy</a> ze zivefirmy.cz.</p>
+{% endif %}
+{% endblock %}

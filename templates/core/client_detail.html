@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{{ client.name }}</h1>
+    <div class="head-actions">
+        <a href="{% url 'client_edit' client.pk %}" class="btn btn-primary">Upravit</a>
+        <a href="{% url 'client_list' %}" class="btn btn-ghost">Zpět</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="card">
+        <h2>Kontakt</h2>
+        <dl class="def-list">
+            <dt>Kontaktní osoba</dt><dd>{{ client.contact_person|default:"—" }}</dd>
+            <dt>E-mail</dt><dd>{{ client.email|default:"—" }}</dd>
+            <dt>Telefon</dt><dd>{{ client.phone|default:"—" }}</dd>
+            {% if is_operator %}<dt>Firma</dt><dd>{% if client.organization %}<span class="chip">{{ client.organization.name }}</span>{% else %}—{% endif %}</dd>{% endif %}
+            <dt>Odpovědný manažer</dt><dd>{% if client.account_manager %}{{ client.account_manager.get_full_name|default:client.account_manager.username }}{% else %}—{% endif %}</dd>
+            <dt>Stav</dt><dd>{% if client.is_active %}Aktivní{% else %}Neaktivní{% endif %}</dd>
+        </dl>
+        {% if client.notes %}
+        <h3>Poznámky</h3>
+        <p class="prewrap">{{ client.notes }}</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Projekty klienta</h2>
+        {% if client.projects.all %}
+        <ul class="list">
+            {% for project in client.projects.all %}
+            <li class="list-row">
+                <a href="{{ project.get_absolute_url }}" class="list-title">{{ project.name }}</a>
+                <span class="chip">{{ project.get_status_display }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty">Klient zatím nemá žádné projekty.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

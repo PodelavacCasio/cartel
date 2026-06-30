@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Registrace{% endblock %}
+{% block content %}
+<div class="auth-card auth-card-wide">
+    <h1 class="auth-brand">Vice<span>Inter</span></h1>
+    <p class="auth-sub">Vytvoření nového účtu</p>
+
+    <form method="post" class="stacked-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+        {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-block">Zaregistrovat</button>
+    </form>
+    <p class="auth-foot">Máte už účet? <a href="{% url 'login' %}">Přihlaste se</a></p>
+</div>
+{% endblock %}

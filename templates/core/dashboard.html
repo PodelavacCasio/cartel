@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Přehled{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Přehled</h1>
+    <p class="muted">Vítejte zpět, {{ user.get_full_name|default:user.username }}.</p>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-num">{{ stats.projects }}</span>
+        <span class="stat-label">Projekty</span>
+    </div>
+    {% if can_manage_clients %}
+    <div class="stat-card">
+        <span class="stat-num">{{ stats.clients }}</span>
+        <span class="stat-label">Klienti</span>
+    </div>
+    {% endif %}
+    <div class="stat-card">
+        <span class="stat-num">{{ stats.open_tasks }}</span>
+        <span class="stat-label">Aktivní úkoly</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-num">{{ stats.done_tasks }}</span>
+        <span class="stat-label">Dokončené úkoly</span>
+    </div>
+</div>
+
+<div class="dash-cols">
+    <section class="card">
+        <div class="card-head">
+            <h2>Moje projekty</h2>
+            <a href="{% url 'project_list' %}" class="link-more">Vše →</a>
+        </div>
+        {% if projects %}
+        <ul class="list">
+            {% for project in projects %}
+            <li class="list-row">
+                <a href="{{ project.get_absolute_url }}" class="list-title">{{ project.name }}</a>
+                <span class="muted">{{ project.client.name|default:"—" }}</span>
+                <span class="badge">{{ project.num_tasks }} úkolů</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty">Zatím nejste v žádném projektu.</p>
+        {% endif %}
+    </section>
+
+    <div class="task-stack">
+        <section class="card">
+            <div class="card-head">
+                <h2>Moje úkoly</h2>
+                <span class="badge">{{ stats.open_tasks }}</span>
+            </div>
+            {% if my_tasks %}
+            <ul class="list">
+                {% for task in my_tasks %}
+                <li class="list-row">
+                    <a href="{{ task.get_absolute_url }}" class="list-title">{{ task.title }}</a>
+                    <span class="chip {{ task.priority_css }}">{{ task.get_priority_display }}</span>
+                    <span class="muted">{{ task.column.board.project.name }}</span>
+                    {% if task.due_date %}
+                    <span class="due {% if task.is_overdue %}due-over{% endif %}">{{ task.due_date|date:"j.n." }}</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty">Nemáte žádné aktivní úkoly.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h2>Moje dokončené úkoly</h2>
+                <span class="badge">{{ stats.done_tasks }}</span>
+            </div>
+            {% if my_done_tasks %}
+            <ul class="list">
+                {% for task in my_done_tasks %}
+                <li class="list-row">
+                    <a href="{{ task.get_absolute_url }}" class="list-title done-title">{{ task.title }}</a>
+                    <span class="chip chip-ok">✓ {{ task.column.name }}</span>
+                    <span class="muted">{{ task.column.board.project.name }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty">Zatím nemáte žádné dokončené úkoly.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Statistiky{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Statistiky</h1>
+    <p class="muted">Přehled leadů, klientů a úkolů.</p>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-num">{{ lead_total }}</span>
+        <span class="stat-label">Leady celkem</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-num">{{ conversion_rate }} %</span>
+        <span class="stat-label">Míra konverze ({{ converted }} převedeno)</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-num">{{ client_total }}</span>
+        <span class="stat-label">Klienti ({{ client_active }} aktivních)</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-num">{{ task_total }}</span>
+        <span class="stat-label">Úkoly ({{ task_open }} aktivních / {{ task_done }} hotových)</span>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="card">
+        <h2>Leady podle stavu</h2>
+        <ul class="list">
+            {% for row in lead_by_status %}
+            <li class="list-row">
+                <span class="list-title"><span class="chip {{ row.css }}">{{ row.label }}</span></span>
+                <span class="badge">{{ row.count }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        <p class="help">Osloveno s evidovaným e-mailem účtu: {{ contacted_with_email }}</p>
+    </div>
+
+    <div class="card">
+        <h2>Úkoly podle priority</h2>
+        <ul class="list">
+            {% for row in task_by_priority %}
+            <li class="list-row">
+                <span class="list-title"><span class="chip {{ row.css }}">{{ row.label }}</span></span>
+                <span class="badge">{{ row.count }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% if is_operator %}
+<div class="card" style="margin-top: 1.25rem;">
+    <div class="card-head">
+        <h2>Rozdělení podle firem</h2>
+        <a href="{% url 'organization_list' %}" class="link-more">Spravovat firmy →</a>
+    </div>
+    {% if org_rows %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Firma</th>
+                <th>Uživatelé</th>
+                <th>Klienti</th>
+                <th>Projekty</th>
+                <th>Úkoly</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in org_rows %}
+            <tr>
+                <td class="list-title">{{ row.name }}</td>
+                <td><span class="badge">{{ row.members }}</span></td>
+                <td><span class="badge">{{ row.clients }}</span></td>
+                <td><span class="badge">{{ row.projects }}</span></td>
+                <td><span class="badge">{{ row.tasks }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Zatím nejsou žádné firmy.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

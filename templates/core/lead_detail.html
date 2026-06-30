@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{{ lead.name }} <span class="chip {{ lead.status_css }}">{{ lead.get_status_display }}</span></h1>
+    <div class="head-actions">
+        {% if can_manage_projects %}
+        <a href="{% url 'lead_edit' lead.pk %}" class="btn btn-primary">Upravit</a>
+        {% if lead.converted_client %}
+        <a href="{{ lead.converted_client.get_absolute_url }}" class="btn btn-ghost">Otevřít klienta</a>
+        {% else %}
+        <form action="{% url 'lead_convert' lead.pk %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Převést na klienta</button>
+        </form>
+        {% endif %}
+        <form action="{% url 'lead_delete' lead.pk %}" method="post" class="inline-form"
+              onsubmit="return confirm('Opravdu smazat tento lead?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Smazat</button>
+        </form>
+        {% endif %}
+        <a href="{% url 'lead_list' %}" class="btn btn-ghost">Zpět</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="card">
+        <h2>Kontaktní údaje</h2>
+        <dl class="def-list">
+            <dt>IČO</dt><dd>{{ lead.ico|default:"—" }}</dd>
+            <dt>Adresa</dt><dd>{{ lead.address|default:"—" }}</dd>
+            <dt>Telefon</dt><dd>{{ lead.phone|default:"—" }}</dd>
+            <dt>E-mail</dt>
+            <dd>{% if lead.email %}<a href="mailto:{{ lead.email }}">{{ lead.email }}</a>{% else %}—{% endif %}</dd>
+            <dt>Web</dt>
+            <dd>{% if lead.website %}<a href="{{ lead.website }}" target="_blank" rel="noopener">{{ lead.website }}</a>{% else %}—{% endif %}</dd>
+            <dt>Obory</dt><dd>{{ lead.categories|default:"—" }}</dd>
+            <dt>Zdroj</dt>
+            <dd>{% if lead.url %}<a href="{{ lead.url }}" target="_blank" rel="noopener">zivefirmy.cz</a>{% else %}—{% endif %}</dd>
+        </dl>
+    </div>
+
+    <div class="card">
+        <h2>Stav a triage</h2>
+        <dl class="def-list">
+            <dt>Stav</dt><dd><span class="chip {{ lead.status_css }}">{{ lead.get_status_display }}</span></dd>
+            <dt>Osloveno z e-mailu</dt><dd>{% if lead.contacted_from_email %}<a href="mailto:{{ lead.contacted_from_email }}">{{ lead.contacted_from_email }}</a>{% else %}—{% endif %}</dd>
+            <dt>Přiřazeno</dt><dd>{% if lead.assigned_to %}{{ lead.assigned_to.get_full_name|default:lead.assigned_to.username }}{% else %}—{% endif %}</dd>
+            <dt>Klient</dt>
+            <dd>{% if lead.converted_client %}<a href="{{ lead.converted_client.get_absolute_url }}">{{ lead.converted_client.name }}</a>{% else %}—{% endif %}</dd>
+            <dt>Poprvé viděno</dt><dd>{{ lead.first_seen|date:"j. n. Y H:i" }}</dd>
+            <dt>Naposledy viděno</dt><dd>{{ lead.last_seen|date:"j. n. Y H:i" }}</dd>
+        </dl>
+        {% if lead.notes %}
+        <h3>Poznámky</h3>
+        <p class="prewrap">{{ lead.notes }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
