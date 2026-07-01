@@ -3,6 +3,7 @@ Django settings for the ViceInter internal organization system.
 
 Pure Django stack — no heavy frameworks. SQLite for easy local setup.
 """
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -93,6 +94,13 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
+
+# --- SMS notifications (Vonage) -----------------------------------------------
+# Credentials are read from the environment so they never end up in source
+# control. Task-assignment SMS are skipped (with a log warning) if unset.
+VONAGE_API_KEY = os.environ.get("VONAGE_API_KEY", "")
+VONAGE_API_SECRET = os.environ.get("VONAGE_API_SECRET", "")
+VONAGE_SMS_FROM = os.environ.get("VONAGE_SMS_FROM", "ViceInter")
 
 # --- Logging -----------------------------------------------------------------
 # Everything is mirrored to the console and to a rotating file in logs/. Server
